@@ -7,6 +7,7 @@ Configure text selection at the zsh prompt.
 - Bash
 - zsh
 - macOS for system clipboard shortcuts
+- `tern` and `jq` for the Tern plugin
 
 ## Install
 
@@ -15,7 +16,8 @@ Run one command from the repository directory:
 
 | Command | Action |
 | --- | --- |
-| `./install.sh all` | Install both configurations. |
+| `./install.sh all` | Install zsh and Rex, plus the Pi plugin if `tern` is on PATH. |
+| `./install.sh tern` | Install only the Pi paste shortcut for Tern. |
 | `./install.sh rex` | Install only Rex shortcuts. |
 | `./install.sh zsh` | Install only zsh selection support. |
 
@@ -46,6 +48,12 @@ Ctrl+C still interrupts commands.
 
 Selection works at the zsh prompt in any terminal that sends the matching key sequences.
 It supports Emacs mode and vi insert mode.
+
+## Optional Tern shortcut for Pi
+
+`./install.sh tern` links the plugin, adds Cmd+V to Tern’s `settings.json`, and requests a settings reload. If you already have a custom Cmd+V binding, the installer stops rather than replacing it.
+
+Cmd+V sends Ctrl+V to Pi so it can paste images and text. The plugin identifies Pi by its default `π - ` pane title prefix. Tern-managed remote sessions and panes without that prefix keep Tern’s normal Paste command.
 
 ## Optional Rex shortcuts
 

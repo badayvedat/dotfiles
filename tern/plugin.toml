@@ -1,0 +1,6 @@
+schema = 1
+id = "pi-paste"
+name = "Pi Paste"
+version = "0.1.0"
+description = "Let Pi handle clipboard pastes in its terminal panes."
+window = "window.luau"

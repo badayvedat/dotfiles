@@ -5,7 +5,7 @@ repo_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
 tmp=$(mktemp -d)
 trap '/bin/rm -rf -- "$tmp"' EXIT
 mkdir -p "$tmp/bin" "$tmp/home"
-for command in dirname mkdir ln readlink grep; do
+for command in dirname mkdir ln readlink grep jq mktemp mv rm realpath; do
   ln -s "$(command -v "$command")" "$tmp/bin/$command"
 done
 
@@ -113,4 +113,42 @@ export HOME="$tmp/zsh-no-cli" ZDOTDIR="$tmp/zsh-no-cli"
 /bin/mkdir -p "$HOME"
 /bin/bash "$repo_dir/install.sh" zsh
 [[ ! -e "$HOME/rex.calls" && ! -e "$HOME/.config" ]]
+# Exercise Tern without touching the live plugin directory or window.
+export HOME="$tmp/tern only" ZDOTDIR="$tmp/tern only"
+/bin/mkdir -p "$HOME/plugins"
+printf '%s\n' '#!/bin/bash' 'set -eu' '
+case "$*" in
+  "plugin dir") echo "$HOME/plugins" ;;
+  "plugin link "*) printf "%s\n" "$3" > "$HOME/plugins/pi-paste.path" ;;
+  "ctl plugins run reload_config") echo reload >> "$HOME/reloads" ;;
+  *) exit 1 ;;
+esac' > "$tmp/bin/tern"
+/bin/chmod +x "$tmp/bin/tern"
+printf '%s\n' '{"theme":"Dark","keybinds":{"cmd+k":"clear"}}' > "$HOME/settings.json"
+/bin/bash "$repo_dir/install.sh" tern
+[[ $(<"$HOME/plugins/pi-paste.path") == "$repo_dir/tern" ]]
+[[ ! -e "$HOME/.zshrc" && ! -e "$HOME/.zsh" && ! -e "$HOME/rex.calls" ]]
+jq -e '.theme == "Dark" and .keybinds == {"cmd+k":"clear","cmd+v":"plugin.pi-paste.paste"}' "$HOME/settings.json"
+/bin/cp "$HOME/settings.json" "$tmp/first.json"
+/bin/bash "$repo_dir/install.sh" tern
+/usr/bin/cmp "$tmp/first.json" "$HOME/settings.json"
+[[ $(<"$HOME/reloads") == $'reload\nreload' ]]
+
+export HOME="$tmp/tern-all" ZDOTDIR="$tmp/tern-all" REX_CONFIG="$tmp/tern-all/rex.lua"
+/bin/mkdir -p "$HOME/plugins"
+for config in '{"keybinds":{"cmd+v":"unbind"}}' '{"keybinds":{"super+v":"paste"}}' \
+              '{"plugins":false}' '{"plugins_disabled":["pi-paste"]}'; do
+  printf '%s\n' "$config" > "$HOME/settings.json"
+  if /bin/bash "$repo_dir/install.sh" all; then exit 1; fi
+  [[ ! -e "$HOME/plugins/pi-paste.path" && ! -e "$HOME/.zshrc" && ! -L "$REX_CONFIG" ]]
+  [[ $(<"$HOME/settings.json") == "$config" ]]
+done
+rm "$HOME/settings.json"
+printf '%s\n' "$tmp" > "$HOME/plugins/pi-paste.path"
+if /bin/bash "$repo_dir/install.sh" tern; then exit 1; fi
+[[ $(<"$HOME/plugins/pi-paste.path") == "$tmp" && ! -e "$HOME/settings.json" ]]
+rm "$HOME/plugins/pi-paste.path"
+/bin/bash "$repo_dir/install.sh" all
+[[ -L "$REX_CONFIG" && -f "$HOME/.zshrc" && -f "$HOME/plugins/pi-paste.path" ]]
+jq -e '.keybinds["cmd+v"] == "plugin.pi-paste.paste"' "$HOME/settings.json"
 printf 'Installer tests passed.\n'
