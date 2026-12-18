@@ -1,12 +1,11 @@
 # dotfiles
 
-Configure Rex shortcuts and zsh text selection.
+Configure text selection at the zsh prompt.
 
 ## Requirements
 
 - Bash
 - zsh
-- Rex
 - macOS for system clipboard shortcuts
 
 ## Install
@@ -21,7 +20,7 @@ Run one command from the repository directory:
 | `./install.sh zsh` | Install only zsh selection support. |
 
 Keep the repository in the same location after installation.
-Open a new Rex shell to activate selection.
+Open a new zsh session to activate selection.
 
 You can run the installer again.
 It does not overwrite unrelated files.
@@ -31,10 +30,8 @@ If it reports a conflict, move the conflicting file before you retry.
 
 | Keys | Action |
 | --- | --- |
-| Ctrl+Cmd+Left/Right | Go to the previous or next Rex tab. |
-| Cmd+C | Copy mouse-selected terminal text. |
 | Esc, then lowercase w | Copy the zsh selection to the system clipboard. |
-| Cmd+X | Cut the zsh selection to the system clipboard. |
+| Esc, then Ctrl+W | Cut the zsh selection to the system clipboard. |
 | Shift+Left/Right | Select characters. |
 | Shift+Option+Left/Right | Select words. |
 | Shift+Cmd+Left/Right | Select text to the start or end of the line. |
@@ -47,8 +44,10 @@ Ctrl+C still interrupts commands.
 
 ## Scope
 
-Selection works at the zsh prompt in Rex.
+Selection works at the zsh prompt in any terminal that sends the matching key sequences.
 It supports Emacs mode and vi insert mode.
-Cmd+C uses Rex’s normal terminal copy behavior.
-Cmd+X acts on shell selections, not terminal output.
-Other terminal applications can respond differently to Cmd+X.
+
+## Optional Rex shortcuts
+
+The `rex` configuration adds Ctrl+Cmd+Left/Right for tab navigation and Cmd+X to cut the zsh selection.
+Cmd+C copies mouse-selected terminal text.

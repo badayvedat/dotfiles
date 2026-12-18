@@ -5,20 +5,24 @@ repo_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
 tmp=$(mktemp -d)
 trap '/bin/rm -rf -- "$tmp"' EXIT
 mkdir -p "$tmp/bin" "$tmp/home"
-for command in dirname mkdir ln readlink; do
+for command in dirname mkdir ln readlink grep; do
   ln -s "$(command -v "$command")" "$tmp/bin/$command"
 done
 
 export HOME="$tmp/home" PATH="$tmp/bin"
-unset REX_CONFIG XDG_CONFIG_HOME ZDOTDIR
+unset REX_CONFIG XDG_CONFIG_HOME ZDOTDIR REX_SESSION
 
 /bin/bash "$repo_dir/install.sh" all
 [[ $(readlink "$HOME/.config/rex/init.lua") == "$repo_dir/rex/init.lua" ]]
 [[ $(readlink "$HOME/.zsh/selection.zsh") == "$repo_dir/zsh/selection.zsh" ]]
-/usr/bin/grep -Fq 'source "$HOME/.zsh/selection.zsh"' "$HOME/.zshrc"
+/bin/zsh -fc 'source "$HOME/.zshrc"; bindkey "^[[1;2D"' | grep -q dotfiles-select-backward-char
 /bin/cp "$HOME/.zshrc" "$tmp/first.zshrc"
 /bin/bash "$repo_dir/install.sh" all
 /usr/bin/cmp "$tmp/first.zshrc" "$HOME/.zshrc"
+
+printf '%s\n' 'if [[ -n "$REX_SESSION" ]]; then' '  source "$HOME/.zsh/selection.zsh"' 'fi' > "$HOME/.zshrc"
+/bin/bash "$repo_dir/install.sh" zsh
+/bin/zsh -fc 'source "$HOME/.zshrc"; bindkey "^[[1;2D"' | grep -q dotfiles-select-backward-char
 
 for component in zsh rex; do
   export HOME="$tmp/only-$component"

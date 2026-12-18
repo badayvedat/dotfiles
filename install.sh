@@ -20,9 +20,7 @@ if [[ "$component" != rex ]]; then
   sources+=("$repo_dir/zsh/selection.zsh")
   targets+=("$HOME/.zsh/selection.zsh")
 fi
-source_block='if [[ -n "$REX_SESSION" ]]; then
-  source "$HOME/.zsh/selection.zsh"
-fi'
+source_line='source "$HOME/.zsh/selection.zsh"'
 
 # Check every destination before making any changes.
 for i in "${!targets[@]}"; do
@@ -53,13 +51,10 @@ for i in "${!targets[@]}"; do
 done
 
 if [[ "$component" != rex ]]; then
-  zshrc_contents=''
-  if [[ -f "$zshrc" ]]; then
-    zshrc_contents=$(<"$zshrc")
-  fi
-  if [[ "$zshrc_contents" != *"$source_block"* ]]; then
+  # Match the whole line so an older, indented conditional source doesn't count.
+  if [[ ! -f "$zshrc" ]] || ! grep -Fxq "$source_line" "$zshrc"; then
     mkdir -p -- "$(dirname -- "$zshrc")"
-    printf '\n%s\n' "$source_block" >> "$zshrc"
+    printf '\n%s\n' "$source_line" >> "$zshrc"
   fi
 fi
 
@@ -71,5 +66,5 @@ fi
 
 printf 'Installed %s configuration from %s\n' "$component" "$repo_dir"
 if [[ "$component" != rex ]]; then
-  printf 'Open a new Rex shell, or run: source "$HOME/.zsh/selection.zsh"\n'
+  printf 'Open a new zsh session, or run: source "$HOME/.zsh/selection.zsh"\n'
 fi
