@@ -51,3 +51,7 @@ It supports Emacs mode and vi insert mode.
 
 The `rex` configuration adds Ctrl+Cmd+Left/Right for tab navigation and Cmd+X to cut the zsh selection.
 Cmd+C copies mouse-selected terminal text.
+
+## Attribution
+
+The zsh selection widget and tests are adapted from [Brume](https://github.com/jeremy-prt/brume) (MIT License, © 2026 The Brume Authors).
